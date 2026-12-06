@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ht"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Konkou Rechaj | AGL Télévision</title><meta property="og:title" content="60 rechaj 100 goud chak dimanch | AGL Télévision"><meta name="description" content="Reponn kesyon Ribrik Syans semèn nan pou w patisipe."><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#17243b;font:1rem/1.55 system-ui,sans-serif}header{background:#0b2e6b;color:white;border-bottom:5px solid #f2c94c;text-align:center;padding:2rem 1rem}header strong{color:#f2c94c}h1{line-height:1.2}main{max-width:650px;margin:1rem auto;padding:0 1rem}section{background:white;border-radius:14px;padding:1.35rem;margin-bottom:1rem;box-shadow:0 3px 14px #0b2e6b14}label{display:block;margin:.8rem 0}input:not([type=checkbox],[type=radio]),select,button{width:100%;min-height:44px;font:inherit;padding:.5rem;border:1px solid #abb8ca;border-radius:8px}button{background:#f2c94c;color:#0b2e6b;font-weight:800;cursor:pointer}fieldset{border:1px solid #d4a017;border-radius:8px;background:#fff8e1;margin:1rem 0}summary{font-weight:700;cursor:pointer}footer{text-align:center;padding:1rem}#message{color:#9c231d}.trap{position:absolute;left:-10000px}
+</style></head><body><header><strong>AGL Télévision · Ribrik Syans</strong><h1>60 rechaj 100 goud chak dimanch!</h1><p>Reponn kesyon syans semèn nan pou w patisipe gratis.</p></header>
+<main><section><h2>Fòm patisipasyon</h2><p id="status" role="status">N ap chaje kesyon semèn nan…</p>
+<form id="entry" hidden>
+<label>Non ak siyati<input name="full_name" autocomplete="name" minlength="2" maxlength="80" required></label>
+<label>Nimewo telefòn (8 chif)<input type="tel" name="phone" inputmode="tel" autocomplete="tel" required></label>
+<label>Konpayi<select name="carrier" required><option value="">Chwazi…</option><option>Digicel</option><option>Natcom</option></select></label>
+<label>Depatman<select name="department" required><option value="">Chwazi…</option><option>Lwès</option><option>Nò</option><option>Nòdès</option><option>Nòdwès</option><option>Latibonit</option><option>Sant</option><option>Grandans</option><option>Nip</option><option>Sid</option><option>Sidès</option></select></label>
+<label>Imèl (si w vle)<input type="email" name="email" autocomplete="email"></label>
+<input class="trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<fieldset><legend id="question"></legend><div id="options"></div></fieldset>
+<label><input type="checkbox" name="accept" required> Mwen gen 18 an oswa plis, mwen rete ann Ayiti, epi mwen dakò ak règleman konkou a.</label>
+<button>Voye patisipasyon mwen</button><p id="message" role="alert"></p>
+</form></section><section><details><summary>Règleman konkou a</summary><ol>
+<li>AGL Télévision òganize konkou a pou moun ki gen 18 an oswa plis, ki rete ann Ayiti epi ki gen yon nimewo Digicel oswa Natcom.</li>
+<li>Patisipasyon ouvri lendi a minwi epi fèmen dimanch a 6è nan aswè, lè Ayiti.</li>
+<li>Yon sèl patisipasyon pa nimewo chak semèn. Pa gen acha, abònman, kòmantè oswa pataj obligatwa.</li>
+<li>Dimanch swa, n ap chwazi jiska 60 moun o aza pami moun ki bay bon repons lan. Chak gayan resevwa 100 goud kredi telefòn.</li>
+<li>N ap voye rechaj la sou nimewo ou bay la nan 72 èdtan apre tiraj la. Nou p ap mande lajan, modpas oswa kòd.</li>
+<li>Nou itilize done ou yo pou konkou a sèlman. Nou pa vann yo ni pibliye nimewo w.</li>
+<li>AGL ka anile patisipasyon ki fo, an doub oswa ki sèvi ak plizyè nimewo pou menm moun.</li>
+<li>Facebook, Meta, Instagram, Digicel ak Natcom pa patwone ni administre konkou sa a. Patisipan yo libere Facebook de responsablite ki gen rapò ak konkou a.</li>
+</ol></details></section></main><footer><a href="/">Retounen sou AGLTV.com</a></footer>
+<script>
+const key="sb_publishable_Pj1o3idV7wjYgi3xkbQtFw_sVXbHnmC";
+const form=document.getElementById("entry"), status=document.getElementById("status"), message=document.getElementById("message");
+async function rpc(name,body){
+ const response=await fetch("https://utpprhmhbnioisavfdst.supabase.co/rest/v1/rpc/"+name,{method:"POST",headers:{"Content-Type":"application/json",apikey:key},body:JSON.stringify(body)});
+ if(!response.ok) throw new Error("Koneksyon");
+ return response.json();
+}
+rpc("agl_rechaj_get_question",{}).then(q=>{
+ if(!q?.question){status.textContent="Konkou a fèmen. Tounen lendi pou pwochen kesyon an.";return;}
+ document.getElementById("question").textContent=q.question;
+ q.options.forEach((option,i)=>{
+ const label=document.createElement("label"), input=document.createElement("input");
+ input.type="radio";input.name="answer";input.value=i;input.required=true;
+ label.append(input," "+option);document.getElementById("options").append(label);
+ });
+ status.hidden=true;form.hidden=false;
+}).catch(()=>{status.textContent="Nou pa rive chaje kesyon an. Eseye ankò pita.";});
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const data=new FormData(form),button=form.querySelector("button");
+ if(data.get("website")) return;
+ let phone=data.get("phone").replace(/\D/g,"");
+ if(phone.length===11&&phone.startsWith("509")) phone=phone.slice(3);
+ if(!/^[2-5]\d{7}$/.test(phone)){message.textContent="Mete yon nimewo Ayiti ki gen 8 chif.";return;}
+ const name=data.get("full_name").trim();
+ if(name.length<2){message.textContent="Mete non ak siyati w.";return;}
+ message.textContent="";button.disabled=true;button.textContent="N ap voye…";
+ try{
+ const result=await rpc("agl_rechaj_submit",{p_full_name:name,p_phone:phone,p_carrier:data.get("carrier"),p_department:data.get("department"),p_email:data.get("email").trim(),p_answer_index:Number(data.get("answer")),p_accept:data.has("accept")});
+ if(result?.ok){form.hidden=true;status.hidden=false;status.textContent="Mèsi! Patisipasyon w anrejistre. Si yo chwazi w, n ap voye rechaj la sou nimewo ou bay la.";return;}
+ message.textContent=({duplicate:"Nimewo sa a deja patisipe semèn sa a.",closed:"Konkou semèn sa a fèmen.",answer:"Chwazi yon repons pou kesyon an."})[result?.error]||"Verifye enfòmasyon w yo epi eseye ankò.";
+ }catch{message.textContent="Gen yon pwoblèm koneksyon. Eseye ankò.";}
+ finally{button.disabled=false;button.textContent="Voye patisipasyon mwen";}
+});
+</script></body></html>
