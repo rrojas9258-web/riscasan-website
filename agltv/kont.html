@@ -1,0 +1,33 @@
+<!doctype html><html lang="ht"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kont mwen | AGL Télévision</title><style>body{margin:0;background:#f4f7fb;color:#10254a;font:1rem system-ui}header{background:#0b2e6b;color:white;text-align:center;padding:30px;border-bottom:4px solid #e6b73f}main{max-width:470px;margin:24px auto;padding:0 16px}section{background:white;padding:20px;border-radius:14px;margin-bottom:16px}label{display:block;margin:12px 0}input,select,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid #a4b1c4;border-radius:8px}button{background:#f2c94c;font-weight:bold;cursor:pointer}summary{cursor:pointer;font-weight:bold}a{color:#14549a}</style><header><strong>AGL Télévision</strong><h1>Kont mwen</h1></header><main><p><a href="/">Akèy</a> · <a href="/rechaj/">Konkou rechaj</a></p><p id="notice" role="status" aria-live="polite"></p><section id="account" hidden><p id="welcome"></p><button id="logout">Dekonekte</button></section><div id="guest"><section><details open><summary>Kreye yon kont AGLTV</summary><form id="signup"><label>Non ak siyati<input name="fullname" autocomplete="name" required maxlength="80"></label><label>Imèl<input name="email" type="email" autocomplete="email" required></label><label>Modpas (omwen 8 karaktè)<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><label>Depatman<select name="department" required><option value="">Chwazi…</option><option>Lwès</option><option>Nò</option><option>Nòdès</option><option>Nòdwès</option><option>Latibonit</option><option>Sant</option><option>Grandans</option><option>Nip</option><option>Sid</option><option>Sidès</option></select></label><button disabled>Kreye kont mwen</button></form></details></section><section><details><summary>Konekte</summary><form id="login"><label>Imèl<input name="email" type="email" autocomplete="email" required></label><label>Modpas<input name="password" type="password" autocomplete="current-password" required></label><button disabled>Konekte</button></form></details></section><section><details><summary>Mwen bliye modpas mwen</summary><form id="forgot"><label>Imèl<input name="email" type="email" autocomplete="email" required></label><button disabled>Voye lyen pou chanje modpas</button></form></details></section></div><section id="recovery" hidden><form id="reset"><label>Nouvo modpas<input name="password" type="password" minlength="8" autocomplete="new-password" required></label><button disabled>Chanje modpas</button></form></section></main><script type="module">
+const notice=document.getElementById('notice');
+try {
+const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+const {auth}=createClient('https://utpprhmhbnioisavfdst.supabase.co','sb_publishable_Pj1o3idV7wjYgi3xkbQtFw_sVXbHnmC',{auth:{storageKey:'agltv-auth'}});
+const redirectTo=location.origin+'/kont.html';
+const account=document.getElementById('account'),guest=document.getElementById('guest'),recovery=document.getElementById('recovery');
+let recovering=false;
+auth.onAuthStateChange((event,session)=>{
+if(event==='PASSWORD_RECOVERY') recovering=true;
+if(event==='SIGNED_OUT') recovering=false;
+account.hidden=!session||recovering;guest.hidden=Boolean(session)||recovering;recovery.hidden=!recovering;
+if(session) document.getElementById('welcome').textContent='Byenvini, '+(session.user.user_metadata?.agl_full_name||session.user.email);
+});
+function setup(id,action){
+const form=document.getElementById(id),button=form.querySelector('button');button.disabled=false;
+form.addEventListener('submit',async event=>{
+event.preventDefault();button.disabled=true;notice.textContent='Tanpri tann…';
+try{notice.textContent=await action(Object.fromEntries(new FormData(form)));}catch{notice.textContent='Demann nan pa pase. Verifye enfòmasyon w yo epi eseye ankò.';}finally{button.disabled=false;}
+});
+}
+setup('signup',async ({email,password,fullname,department})=>{
+if(fullname.trim().length<2)return 'Antre non ak siyati w.';
+const {data,error}=await auth.signUp({email:email.trim(),password,options:{emailRedirectTo:redirectTo,data:{agl_full_name:fullname.trim(),agl_department:department}}});
+if(error)throw error;
+return data.session?'Kont ou pare.':'Tcheke bwat imèl ou pou lyen konfimasyon an.';
+});
+setup('login',async ({email,password})=>{const {error}=await auth.signInWithPassword({email:email.trim(),password});if(error)return 'Nou pa rive konekte w. Verifye imèl ak modpas ou, epi gade si w konfime imèl ou.';return 'Ou konekte.';});
+setup('forgot',async ({email})=>{const {error}=await auth.resetPasswordForEmail(email.trim(),{redirectTo});if(error)throw error;return 'Si imèl sa a gen yon kont, w ap resevwa yon lyen pou chanje modpas ou.';});
+setup('reset',async ({password})=>{const {error}=await auth.updateUser({password});if(error)throw error;recovering=false;recovery.hidden=true;account.hidden=false;return 'Modpas ou chanje.';});
+document.getElementById('logout').onclick=async()=>{const {error}=await auth.signOut({scope:'local'});notice.textContent=error?'Nou pa rive dekonekte w.':'Ou dekonekte.';};
+} catch {notice.textContent='Nou pa rive chaje paj kont lan. Eseye ankò pita.';}
+</script></html>
